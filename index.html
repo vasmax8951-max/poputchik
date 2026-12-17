@@ -255,12 +255,13 @@ function quick(id){var x=S.sched.filter(function(s){return s.id==id})[0];if(!x)r
  S.trips.unshift({ts:Date.now(),f:x.f,t:x.t,r:x.r,km:x.km,pp:x.pp,pax:x.pax,inc:inc,cost:cost});mark(id);save();renderAll();toast('Рейс записан ✓')}
 
 /* ---------- route, map, real roads ---------- */
-var mapI=null,lay=null;
+var mapI=null,lay=null,tileL=null;
+function mapStyle(){var a=document.documentElement.getAttribute('data-theme');var dark=a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches;return dark?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
 function initMap(){if(mapI)return;
  if(typeof L==='undefined'){$('rinfo').textContent='Не загрузилась библиотека карты. Проверьте интернет и обновите страницу';return}
- mapI=L.map('map',{zoomControl:true}).setView([55.75,37.62],5);
- var tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),errs=0;
- tl.on('tileerror',function(){if(++errs===3)$('rinfo').textContent='Плитки карты не загружаются. Проверьте интернет или отключите VPN'});
+ mapI=L.map('map',{zoomControl:true}).setView([55.75,37.62],5);mapI.attributionControl.setPrefix(false);
+ var tl=L.tileLayer(mapStyle(),{maxZoom:20,subdomains:'abcd',detectRetina:true,attribution:'© OpenStreetMap contributors © CARTO'}),errs=0;tileL=tl;
+ tl.on('tileerror',function(){if(++errs===1)$('rinfo').textContent='Плитки карты не загружаются. Проверьте интернет или отключите VPN'});
  tl.addTo(mapI);lay=L.layerGroup().addTo(mapI);
  myPos().then(function(p){if(p&&!S.stops.some(function(s){return s.c}))mapI.setView(p,11)});
  setTimeout(function(){mapI.invalidateSize()},300)}
@@ -322,7 +323,7 @@ function applyTheme(){var T=S.theme||(S.theme={mode:'auto',p:0,c:null}),el=docum
  el.style.setProperty('--a1',a);el.style.setProperty('--a2',b);
  if(T.mode=='auto')el.removeAttribute('data-theme');else el.setAttribute('data-theme',T.mode);
  SW.forEach(function(x,i){x.classList.toggle('on',!T.c&&T.p==i)});$('cc').parentNode.classList.toggle('on',!!T.c);if(T.c)$('cc').value=T.c;
- [].forEach.call($('mseg').children,function(x){x.classList.toggle('on',x.dataset.m==T.mode)})}
+ [].forEach.call($('mseg').children,function(x){x.classList.toggle('on',x.dataset.m==T.mode)});if(tileL)tileL.setUrl(mapStyle())}
 $('cc').addEventListener('input',function(){S.theme.c=this.value;save();applyTheme()});
 $('mseg').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.theme.mode=b.dataset.m;save();applyTheme()};
 $('seg').dataset.init=1;
