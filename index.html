@@ -258,7 +258,7 @@ function quick(id){var x=S.sched.filter(function(s){return s.id==id})[0];if(!x)r
 /* ---------- route, map, real roads ---------- */
 var mapI=null,lay=null,tileL=null;
 var MAPS={
- auto:function(){var a=document.documentElement.getAttribute('data-theme');var dark=a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches;return{u:dark?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',sd:'abcd',a:'© OpenStreetMap contributors © CARTO'}},
+ auto:function(){var a=document.documentElement.getAttribute('data-theme');var dark=a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches;return dark?{u:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',a:'Esri, HERE, Garmin, OpenStreetMap'}:{u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',a:'Esri, HERE, Garmin, OpenStreetMap'}},
  street:function(){return{u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',a:'Esri, HERE, Garmin, OpenStreetMap'}},
  sat:function(){return{u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',a:'Esri, Maxar, Earthstar Geographics'}},
  topo:function(){return{u:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',sd:'abc',a:'© OpenStreetMap contributors, SRTM, © OpenTopoMap'}}
