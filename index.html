@@ -127,6 +127,7 @@ input,select{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
 </section>
 
 <section id="t4" class="hide">
+ <div class="card"><h3>Стиль карты</h3><div class="seg" id="mapseg" style="margin:0;font-size:13px"><button data-ms="auto">Авто</button><button data-ms="street">Улицы</button><button data-ms="sat">Спутник</button><button data-ms="topo">Рельеф</button></div></div>
  <div class="card"><h3>Багажник</h3><div class="g">
   <div class="u"><label>Объём багажника</label><input id="trunk" type="number" inputmode="numeric"><i>л</i></div>
   <div class="u"><label>Резерв для вещей</label><input id="resv" type="number" inputmode="numeric"><i>л</i></div></div>
@@ -256,15 +257,21 @@ function quick(id){var x=S.sched.filter(function(s){return s.id==id})[0];if(!x)r
 
 /* ---------- route, map, real roads ---------- */
 var mapI=null,lay=null,tileL=null;
-function mapStyle(){var a=document.documentElement.getAttribute('data-theme');var dark=a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches;return dark?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'}
+var MAPS={
+ auto:function(){var a=document.documentElement.getAttribute('data-theme');var dark=a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches;return{u:dark?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',sd:'abcd',a:'© OpenStreetMap contributors © CARTO'}},
+ street:function(){return{u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',a:'Esri, HERE, Garmin, OpenStreetMap'}},
+ sat:function(){return{u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',a:'Esri, Maxar, Earthstar Geographics'}},
+ topo:function(){return{u:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',sd:'abc',a:'© OpenStreetMap contributors, SRTM, © OpenTopoMap'}}
+};
 function initMap(){if(mapI)return;
  if(typeof L==='undefined'){$('rinfo').textContent='Не загрузилась библиотека карты. Проверьте интернет и обновите страницу';return}
  mapI=L.map('map',{zoomControl:true}).setView([55.75,37.62],5);mapI.attributionControl.setPrefix(false);
- var tl=L.tileLayer(mapStyle(),{maxZoom:20,subdomains:'abcd',detectRetina:true,attribution:'© OpenStreetMap contributors © CARTO'}),errs=0;tileL=tl;
- tl.on('tileerror',function(){if(++errs===1)$('rinfo').textContent='Плитки карты не загружаются. Проверьте интернет или отключите VPN'});
- tl.addTo(mapI);lay=L.layerGroup().addTo(mapI);
+ lay=L.layerGroup().addTo(mapI);setTiles();
  myPos().then(function(p){if(p&&!S.stops.some(function(s){return s.c}))mapI.setView(p,11)});
  setTimeout(function(){mapI.invalidateSize()},300)}
+function tileErr(){$('rinfo').textContent='Плитки этой карты не загрузились. Выберите другой стиль в Настройках'}
+function setTiles(){if(!mapI)return;if(tileL)mapI.removeLayer(tileL);var m=MAPS[S.mapstyle||'auto']();
+ tileL=L.tileLayer(m.u,{maxZoom:19,subdomains:m.sd||'abc',detectRetina:true,attribution:m.a});tileL.on('tileerror',tileErr);tileL.addTo(mapI);tileL.bringToBack()}
 function accent(){return getComputedStyle(document.documentElement).getPropertyValue('--a1').trim()||'#2563eb'}
 async function geocode(id){var s=S.stops.filter(function(x){return x.id==id})[0];if(!s)return;
  try{var j=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ru&q='+encodeURIComponent(s.a))).json();
@@ -323,10 +330,15 @@ function applyTheme(){var T=S.theme||(S.theme={mode:'auto',p:0,c:null}),el=docum
  el.style.setProperty('--a1',a);el.style.setProperty('--a2',b);
  if(T.mode=='auto')el.removeAttribute('data-theme');else el.setAttribute('data-theme',T.mode);
  SW.forEach(function(x,i){x.classList.toggle('on',!T.c&&T.p==i)});$('cc').parentNode.classList.toggle('on',!!T.c);if(T.c)$('cc').value=T.c;
- [].forEach.call($('mseg').children,function(x){x.classList.toggle('on',x.dataset.m==T.mode)});if(tileL)tileL.setUrl(mapStyle())}
+ [].forEach.call($('mseg').children,function(x){x.classList.toggle('on',x.dataset.m==T.mode)});if(mapI&&(S.mapstyle||'auto')==='auto')setTiles()}
 $('cc').addEventListener('input',function(){S.theme.c=this.value;save();applyTheme()});
 $('mseg').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.theme.mode=b.dataset.m;save();applyTheme()};
 $('seg').dataset.init=1;
+
+/* ---------- map style ---------- */
+function markMapSeg(){[].forEach.call($('mapseg').children,function(x){x.classList.toggle('on',x.dataset.ms===(S.mapstyle||'auto'))})}
+[].forEach.call($('mapseg').children,function(x){x.onclick=function(){S.mapstyle=x.dataset.ms;save();markMapSeg();setTiles()}});
+markMapSeg();
 
 /* ---------- boot ---------- */
 $('addex').dataset.ok=1;
