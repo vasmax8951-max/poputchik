@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2563eb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Попутчик"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg"><title>Попутчик PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--a1:#2563eb;--a2:#0ea5a4;--ac:color-mix(in srgb,var(--a1) 84%,#fff);--ac2:color-mix(in srgb,var(--a2) 84%,#fff);--bg:#eef1f5;--card:#fff;--tx:#161b22;--mu:#6b7480;--ok:#16a34a;--bad:#dc2626;--bd:#e3e7ec;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171c23;--tx:#eceff3;--mu:#97a1ad;--bd:#262d37;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171c23;--tx:#eceff3;--mu:#97a1ad;--bd:#262d37;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:104px;min-height:100vh}
+main{padding:12px;max-width:640px;margin:auto}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;display:flex;gap:4px;padding:6px;border-radius:30px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:5}
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border:0;border-radius:24px;background:none;color:var(--mu);font-size:13px;font-weight:600;transition:flex .3s,background .3s;min-width:0;overflow:hidden}
+.tabs button.on{flex:2.2;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.tabs button b{display:none;font-weight:600;white-space:nowrap}.tabs button.on b{display:inline}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px color-mix(in srgb,var(--ac) 30%,transparent)}
+.hero .l{opacity:.85;font-size:13px}.hero .v{font-size:36px;font-weight:800;letter-spacing:-.5px}.hero .sub{opacity:.9;font-size:14px;margin-top:2px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mini div{background:rgba(255,255,255,.18);border-radius:12px;padding:8px;text-align:center}.mini b{display:block;font-size:15px}.mini span{font-size:11px;opacity:.9}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 10px;font-size:15px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-size:16px;font-family:inherit}
+input:focus{outline:2px solid var(--ac);border-color:transparent}
+.u{position:relative}.u i{position:absolute;right:12px;bottom:12px;font-style:normal;color:var(--mu);font-size:14px;pointer-events:none}.u input{padding-right:44px}
+.step{display:flex;align-items:center;gap:8px}.step input{text-align:center;font-weight:700}
+.step button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:22px}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-size:16px;font-weight:700;margin-top:10px;text-align:center;text-decoration:none;display:block;font-family:inherit}
+.btn.w{background:#fff;color:var(--ac);margin-top:14px}.btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}.chips:empty{display:none}
+.chip{flex:none;padding:8px 12px;border-radius:20px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px;font-family:inherit}
+.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border:0;border-radius:10px;background:none;color:var(--mu);font-size:14px;font-family:inherit}
+.seg button.on{background:var(--ac);color:#fff;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.row:first-child{border-top:0}.row>div{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.n{width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
+.done .n{background:var(--ok)}.done{opacity:.55}.done b{text-decoration:line-through}
+.ic{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:7px 10px;font-size:15px;font-family:inherit}
+.next{border:2px solid var(--ac)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.acts a,.acts button{padding:11px 4px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);text-align:center;text-decoration:none;font-size:14px;font-family:inherit}
+.acts .go{background:var(--ac);color:#fff;border-color:var(--ac)}
+.prog{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:15px}
+.lnk{border:0;background:none;color:var(--ac);font-size:14px;font-weight:600;padding:0;font-family:inherit}
+#map{height:260px;border-radius:14px;margin-bottom:10px;z-index:0}
+.pin{width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font:700 13px system-ui;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}.pin.dn{background:var(--ok)}
+.chart{display:flex;gap:2px;height:110px;align-items:stretch}.chart .c{flex:1;position:relative;min-width:0}.chart .c i{position:absolute;left:10%;right:10%;border-radius:3px}
+.lab{display:flex;gap:2px;font-size:10px;color:var(--mu);margin-top:4px}.lab span{flex:1;text-align:center;overflow:hidden}
+.cat{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}.cat em{flex:none;width:100px;font-style:normal}.cat div{flex:1;height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.cat div i{display:block;height:100%;background:var(--bad)}.cat b{flex:none;width:80px;text-align:right}
+.days{display:flex;gap:6px}.day{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--mu);font-size:13px;font-family:inherit}.day.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tm{font-weight:800;font-size:18px;min-width:56px}
+.sit{padding:10px 0;border-top:1px solid var(--bd)}.sit:first-of-type{border-top:0}.sit .top{display:flex;gap:12px;align-items:center}
+.sit.nxt{background:color-mix(in srgb,var(--ac) 9%,transparent);border-radius:14px;padding:10px;margin:4px -4px;border-top:0}
+.sit .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.sit .acts2 button{padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px;font-weight:600;font-family:inherit}.sit .acts2 .go{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sit.done{opacity:.55}.sit.done b{text-decoration:line-through}
+.sws{display:flex;flex-wrap:wrap;gap:14px}.sw{width:46px;height:46px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px transparent;padding:0;display:block}.sw.on{box-shadow:0 0 0 2px var(--tx)}
+.cust{position:relative;background:conic-gradient(#ef4444,#f59e0b,#84cc16,#06b6d4,#3b82f6,#a855f7,#ef4444)}.cust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}.toast.on{opacity:1}
+.cgr{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}.cgr:first-of-type{border-top:0}
+.cgr>div:first-child{flex:1;min-width:0}.cgr .u{width:92px}.cgr .step{width:124px}.cgr .step b{flex:1;text-align:center;font-size:18px}.cgr .step button{width:36px;height:36px;font-size:18px}
+.hide{display:none}
+</style></head><body>
+<main>
+<section id="t0">
+ <div class="hero"><div class="l">Прибыль с рейса</div><div class="v" id="r_pr">0 ₽</div><div class="sub" id="r_sub"></div>
+  <div class="mini"><div><b id="r_km">—</b><span>на 1 км</span></div><div><b id="r_pp">—</b><span>на пассажира</span></div><div><b id="r_be">—</b><span>мест до нуля</span></div></div>
+  <button class="btn w" id="save">Сохранить рейс</button></div>
+ <div class="chips" id="chips"></div>
+ <div class="card"><h3>Рейс</h3>
+  <div class="g"><div><label>Откуда</label><input id="from" placeholder="Город"></div><div><label>Куда</label><input id="to" placeholder="Город"></div>
+  <div class="u"><label>Расстояние</label><input id="km" type="number" inputmode="decimal"><i>км</i></div>
+  <div class="u"><label>Цена места</label><input id="pp" type="number" inputmode="decimal"><i>₽</i></div></div>
+  <button class="btn s" id="takekm">Взять км из маршрута</button>
+  <label style="margin-top:12px">Пассажиров</label>
+  <div class="step"><button onclick="step(-1)">−</button><input id="pax" type="number" inputmode="numeric" value="3"><button onclick="step(1)">+</button></div></div>
+ <div class="card"><h3>Груз</h3>
+  <div class="kv"><span class="mu" id="cg_txt"></span><b id="cg_sum">0 ₽</b></div>
+  <div class="prog"><i id="cg_bar"></i></div>
+  <div id="cgrows"></div>
+  <div class="mu" style="margin-top:6px">Размеры ориентировочные, цену можно поменять под себя.</div></div>
+ <div class="card"><h3>Расходы на рейс</h3><div class="g">
+  <div class="u"><label>Расход топлива</label><input id="cons" type="number" inputmode="decimal" value="8"><i>л/100</i></div>
+  <div class="u"><label>Цена топлива</label><input id="fp" type="number" inputmode="decimal" value="60"><i>₽/л</i></div>
+  <div class="u"><label>Платные дороги и прочее</label><input id="oth" type="number" inputmode="decimal" value="0"><i>₽</i></div></div></div>
+</section>
+
+<section id="t1" class="hide">
+ <div class="card"><div class="kv"><b id="pg_t">Маршрут</b><span class="mu" id="pg_n"></span></div><div class="prog"><i id="pg"></i></div>
+  <div id="map"></div><div class="mu" id="rinfo">Добавьте адреса, чтобы построить маршрут</div>
+  <div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn s" style="margin:0" onclick="drawRoute()">🛣 По дорогам</button><button class="btn s" style="margin:0" onclick="optimize()">⚡ Порядок</button></div></div>
+ <div id="nextc"></div>
+ <div class="card"><h3>Все остановки</h3><div id="stops"></div>
+  <a class="btn s" id="ym" target="_blank" rel="noopener">🧭 Маршрут в Яндекс Картах</a>
+  <a class="btn s" id="gm" target="_blank" rel="noopener">🗺 Маршрут в Google Картах</a>
+  <button class="btn s" onclick="clearRoute()">Очистить маршрут</button></div>
+ <div class="card"><h3>Добавить остановку</h3>
+  <div class="g"><div><label>Имя</label><input id="sn"></div><div><label>Телефон</label><input id="sp" type="tel"></div></div>
+  <label style="margin-top:10px">Адрес или координаты (55.75, 37.62)</label><input id="sa">
+  <button class="btn" id="addstop">Добавить</button></div>
+</section>
+
+<section id="t2" class="hide">
+ <div id="today"></div>
+ <div class="card" id="schcard"><h3>Постоянное расписание</h3><div id="schlist"></div>
+  <div class="mu" style="margin:8px 0 12px">Добавьте рейсы один раз, они будут появляться на вкладке «Рейс» в нужные дни.</div>
+  <div class="g"><div><label>Выезд</label><input id="st" type="time" value="07:00"></div><div><label>Обратно (необязательно)</label><input id="st2" type="time"></div>
+  <div><label>Откуда</label><input id="sf" placeholder="Город"></div><div><label>Куда</label><input id="stt" placeholder="Город"></div>
+  <div class="u"><label>Расстояние</label><input id="sk" type="number" inputmode="decimal"><i>км</i></div><div class="u"><label>Цена места</label><input id="spp" type="number" inputmode="decimal"><i>₽</i></div>
+  <div><label>Обычно пассажиров</label><input id="sx" type="number" inputmode="numeric" value="3"></div></div>
+  <label style="margin-top:12px">Дни недели</label><div class="days" id="days"></div>
+  <button class="btn" id="addsch">Добавить в расписание</button></div>
+</section>
+
+<section id="t3" class="hide">
+ <div class="seg" id="seg"><button data-p="week" class="on">Неделя</button><button data-p="month">Месяц</button><button data-p="all">Всё время</button></div>
+ <div class="hero"><div class="l">Чистая прибыль</div><div class="v" id="s_pr">0 ₽</div><div class="sub" id="s_sub"></div>
+  <div class="mini"><div><b id="s_inc">0</b><span>доход</span></div><div><b id="s_cost">0</b><span>расходы</span></div><div><b id="s_cnt">0</b><span>рейсов</span></div></div></div>
+ <div class="card"><h3>Прибыль по периодам</h3><div class="chart" id="chart"></div><div class="lab" id="lab"></div></div>
+ <div class="card"><h3>Куда уходят деньги</h3><div id="cats"></div></div>
+ <div class="card"><h3>Добавить расход</h3><div class="g"><div><label>Категория</label><select id="ec"><option>Топливо</option><option>Ремонт</option><option>Мойка</option><option>Страховка</option><option>Штраф</option><option>Парковка</option><option>Другое</option></select></div><div class="u"><label>Сумма</label><input id="ea" type="number" inputmode="decimal"><i>₽</i></div></div><button class="btn" id="addex">Добавить расход</button></div>
+ <div class="card"><h3>Рейсы</h3><div id="trips"></div></div>
+ <div class="card"><h3>Расходы</h3><div id="exps"></div></div>
+</section>
+
+<section id="t4" class="hide">
+ <div class="card"><h3>Багажник</h3><div class="g">
+  <div class="u"><label>Объём багажника</label><input id="trunk" type="number" inputmode="numeric"><i>л</i></div>
+  <div class="u"><label>Резерв под багаж пассажиров</label><input id="resv" type="number" inputmode="numeric"><i>л</i></div></div>
+  <div class="mu" style="margin-top:8px">Для ВАЗ-2112 хэтчбек ориентир около 330 л. Уточните по своей машине.</div></div>
+ <div class="card"><h3>Цвета</h3><div class="sws" id="sws"><label class="sw cust" title="Свой цвет"><input type="color" id="cc" value="#2563eb"></label></div></div>
+ <div class="card"><h3>Режим</h3><div class="seg" id="mseg" style="margin:0"><button data-m="auto">Авто</button><button data-m="light">Светлый</button><button data-m="dark">Тёмный</button></div></div>
+ <div class="card"><h3>Резервная копия</h3>
+  <div class="mu" style="margin-bottom:10px">Данные хранятся только в этом браузере. Сохраняйте копию файлом, чтобы не потерять рейсы при очистке телефона или смене устройства.</div>
+  <button class="btn" onclick="exportData()">Сохранить копию (.json)</button>
+  <label class="btn s" style="cursor:pointer">Восстановить из файла<input id="imp" type="file" accept="application/json,.json" style="display:none"></label>
+  <div class="mu" style="margin-top:10px">Экспорт в таблицу: <button class="lnk" onclick="exportCsv()">скачать трипы в CSV</button></div></div>
+</section>
+</main>
+<nav class="tabs">
+ <button class="on" data-t="0"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><b>Рейс</b></button>
+ <button data-t="1"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg><b>Маршрут</b></button>
+ <button data-t="2"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b>Расписание</b></button>
+ <button data-t="3"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><b>Статистика</b></button>
+ <button data-t="4"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><b>Настройки</b></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var S={trips:[],exps:[],stops:[],sched:[],done:{},theme:{mode:'auto',p:0,c:null},route:null},curSch=null;
+try{Object.assign(S,JSON.parse(localStorage.getItem('poputchik')||'{}'))}catch(e){}
+S.trips.forEach(function(t){if(!t.ts)t.ts=Date.now()});S.exps.forEach(function(e){if(!e.ts)e.ts=Date.now()});
+function save(){try{localStorage.setItem('poputchik',JSON.stringify(S))}catch(e){}}
+function num(i){return parseFloat($(i).value)||0}
+function rub(v){return Math.round(v).toLocaleString('ru-RU')+' ₽'}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},2200)}
+function dk(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function mk(d){return d.getFullYear()+'-'+(d.getMonth()+1)}
+function fd(ts){return new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
+function tmin(t){var p=t.split(':');return +p[0]*60+ +p[1]}
+function parseC(t){var m=String(t).match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);return m?[+m[1],+m[2]]:null}
+function myPos(){return new Promise(function(res){if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(function(p){res([p.coords.latitude,p.coords.longitude])},function(){res(null)},{timeout:5000,maximumAge:60000})})}
+
+/* ---------- navigation ---------- */
+function go(i){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',+x.dataset.t===i)});for(var k=0;k<5;k++)$('t'+k).classList.toggle('hide',k!==i);window.scrollTo(0,0);if(i===1){initMap();setTimeout(function(){mapI.invalidateSize();drawRoute()},50)}}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){go(+b.dataset.t)}});
+
+/* ---------- cargo ---------- */
+var CG=[{k:'L',n:'Малый (L)',d:'до 40×30×30 см',v:36,p:300},{k:'XL',n:'Средний (XL)',d:'до 60×40×40 см',v:96,p:500},{k:'XXL',n:'Большой (XXL)',d:'до 80×50×50 см',v:200,p:900}];
+var CN={L:0,XL:0,XXL:0};
+function cargoSum(){var sum=0,vol=0,cnt={};CG.forEach(function(c){var n=CN[c.k]||0,pr=num('cp_'+c.k);sum+=n*pr;vol+=n*c.v;if(n)cnt[c.k]=n});return{sum:sum,vol:vol,cnt:cnt}}
+function cstep(k,d){CN[k]=Math.max(0,(CN[k]||0)+d);cargoUI()}
+function buildCargo(){$('cgrows').innerHTML=CG.map(function(c){return '<div class="cgr"><div><b>'+c.n+'</b><div class="mu">'+c.d+' · '+c.v+' л</div></div><div class="u"><input id="cp_'+c.k+'" type="number" inputmode="decimal" value="'+c.p+'" oninput="cargoUI()"><i>₽</i></div><div class="step"><button onclick="cstep(\''+c.k+'\',-1)">−</button><b id="cn_'+c.k+'">0</b><button onclick="cstep(\''+c.k+'\',1)">+</button></div></div>'}).join('')}
+function cargoUI(){var c=cargoSum(),cap=Math.max(0,(S.trunk||330)-(S.reserve||0)),pct=cap?c.vol/cap*100:(c.vol?999:0);
+ $('cg_bar').style.width=Math.min(pct,100)+'%';$('cg_bar').style.background=pct>100?'var(--bad)':'var(--ok)';
+ $('cg_txt').textContent='Занято '+Math.round(c.vol)+' из '+cap+' л ('+Math.round(pct)+'%)'+(pct>100?' — не влезает':'');
+ $('cg_txt').className=pct>100?'bad':'mu';
+ CG.forEach(function(x){$('cn_'+x.k).textContent=CN[x.k]||0});
+ $('cg_sum').textContent=rub(c.sum);calc()}
+$('trunk').addEventListener('input',function(){S.trunk=+this.value||330;save();cargoUI()});
+$('resv').addEventListener('input',function(){S.reserve=+this.value||0;save();cargoUI()});
+
+/* ---------- trip calculator ---------- */
+function step(d){$('pax').value=Math.max(0,Math.round(num('pax'))+d);calc()}
+function calc(){var km=num('km'),pax=num('pax'),pp=num('pp'),cg=cargoSum(),inc=pax*pp+cg.sum,cost=km*num('cons')/100*num('fp')+num('oth'),pr=inc-cost;
+ var p=$('r_pr');p.textContent=rub(pr);$('r_sub').textContent='Выручка '+rub(inc)+' · расходы '+rub(cost);
+ $('r_km').textContent=km?rub(pr/km):'—';$('r_pp').textContent=pax?rub(pr/pax):'—';$('r_be').textContent=pp?Math.ceil(cost/pp):'—';
+ return{inc:inc,cost:cost,km:km,pp:pp,pax:pax}}
+['from','to','km','cons','fp','pp','pax','oth'].forEach(function(i){$(i).addEventListener('input',calc)});
+$('takekm').onclick=function(){if(!S.route){toast('Сначала постройте маршрут на вкладке «Маршрут»');return}$('km').value=S.route.km;calc();toast('Км взяты из маршрута: '+S.route.km)};
+$('save').onclick=function(){var c=calc();if(!c.km||!c.inc){toast('Укажите км, цену места и пассажиров');return}
+ var f=$('from').value.trim(),t=$('to').value.trim(),cg=cargoSum();
+ S.trips.unshift({ts:Date.now(),f:f,t:t,r:(f||'?')+' → '+(t||'?'),km:c.km,pp:c.pp,pax:c.pax,inc:c.inc,cost:c.cost,cargo:cg.cnt});
+ if(curSch){mark(curSch);curSch=null}CN={L:0,XL:0,XXL:0};save();renderAll();cargoUI();toast('Рейс сохранён ✓')};
+function chips(){var seen={},h='';S.trips.forEach(function(t){if(!t.f||!t.t||seen[t.r]||Object.keys(seen).length>=6)return;seen[t.r]=1;h+='<button class="chip" onclick="useT('+t.ts+')">'+esc(t.r)+'</button>'});$('chips').innerHTML=h}
+function useT(ts){var t=S.trips.filter(function(x){return x.ts==ts})[0];if(!t)return;$('from').value=t.f;$('to').value=t.t;$('km').value=t.km;$('pp').value=t.pp||'';$('pax').value=t.pax||3;calc()}
+
+/* ---------- expenses & stats ---------- */
+$('addex').onclick=function(){var a=num('ea');if(!a){toast('Введите сумму');return}S.exps.unshift({ts:Date.now(),c:$('ec').value,a:a});$('ea').value='';save();renderStats();toast('Расход добавлен')};
+function delT(ts){S.trips=S.trips.filter(function(t){return t.ts!=ts});save();renderAll()}
+function delE(ts){S.exps=S.exps.filter(function(e){return e.ts!=ts});save();renderStats()}
+var P='week';
+$('seg').onclick=function(e){var b=e.target.closest('button');if(!b)return;P=b.dataset.p;[].forEach.call($('seg').children,function(x){x.classList.toggle('on',x===b)});renderStats()};
+function renderStats(){var now=new Date(),from=0;
+ if(P=='week')from=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6).getTime();else if(P=='month')from=new Date(now.getFullYear(),now.getMonth(),now.getDate()-29).getTime();
+ var T=S.trips.filter(function(t){return t.ts>=from}),E=S.exps.filter(function(e){return e.ts>=from});
+ var inc=0,cost=0,ex=0,km=0;T.forEach(function(t){inc+=t.inc;cost+=t.cost;km+=t.km});E.forEach(function(e){ex+=e.a});
+ var pr=inc-cost-ex,p=$('s_pr');p.textContent=rub(pr);p.className='v';
+ $('s_sub').textContent=Math.round(km)+' км · прочие расходы '+rub(ex);
+ $('s_inc').textContent=rub(inc);$('s_cost').textContent=rub(cost+ex);$('s_cnt').textContent=T.length;
+ var B=[],MN=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'],DN=['вс','пн','вт','ср','чт','пт','сб'];
+ if(P=='all'){for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);B.push({k:mk(d),l:MN[d.getMonth()],v:0})}}
+ else{var n=P=='week'?7:30;for(var j=n-1;j>=0;j--){var e2=new Date(now.getFullYear(),now.getMonth(),now.getDate()-j);B.push({k:dk(e2),l:P=='week'?DN[e2.getDay()]:(e2.getDate()%5==0?String(e2.getDate()):''),v:0})}}
+ function add(ts,v){var d=new Date(ts),k=P=='all'?mk(d):dk(d);B.forEach(function(b){if(b.k==k)b.v+=v})}
+ T.forEach(function(t){add(t.ts,t.inc-t.cost)});E.forEach(function(e){add(e.ts,-e.a)});
+ var vs=B.map(function(b){return b.v}),mn=Math.min.apply(null,vs.concat(0)),mx=Math.max.apply(null,vs.concat(0)),rg=(mx-mn)||1;
+ $('chart').innerHTML=B.map(function(b){var bot=(Math.min(b.v,0)-mn)/rg*100,h=Math.max(Math.abs(b.v)/rg*100,b.v?2:0);return'<div class="c"><i style="bottom:'+bot+'%;height:'+h+'%;background:'+(b.v>=0?'var(--ok)':'var(--bad)')+'"></i></div>'}).join('');
+ $('lab').innerHTML=B.map(function(b){return'<span>'+b.l+'</span>'}).join('');
+ var cats={};if(cost)cats['Топливо и дороги']=cost;E.forEach(function(e){cats[e.c]=(cats[e.c]||0)+e.a});
+ var ks=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}),m=ks.length?cats[ks[0]]:1;
+ $('cats').innerHTML=ks.length?ks.map(function(k){return'<div class="cat"><em>'+esc(k)+'</em><div><i style="width:'+cats[k]/m*100+'%"></i></div><b>'+rub(cats[k])+'</b></div>'}).join(''):'<div class="mu">Нет данных за период</div>';
+ $('trips').innerHTML=T.length?T.slice(0,30).map(function(t){var pp=t.inc-t.cost;return'<div class="row"><div><b>'+esc(t.r)+'</b><div class="mu">'+fd(t.ts)+' · '+t.km+' км · '+(t.pax||'')+' пасс.'+(t.cargo&&Object.keys(t.cargo).length?' · груз '+Object.keys(t.cargo).map(function(k){return t.cargo[k]+'×'+k}).join(' '):'')+'</div></div><b class="'+(pp>=0?'ok':'bad')+'">'+rub(pp)+'</b><button class="ic" onclick="delT('+t.ts+')">✕</button></div>'}).join(''):'<div class="mu">Нет рейсов за период</div>';
+ $('exps').innerHTML=E.length?E.slice(0,30).map(function(e){return'<div class="row"><div><b>'+esc(e.c)+'</b><div class="mu">'+fd(e.ts)+'</div></div><b>'+rub(e.a)+'</b><button class="ic" onclick="delE('+e.ts+')">✕</button></div>'}).join(''):'<div class="mu">Нет расходов за период</div>'}
+
+/* ---------- schedule ---------- */
+var DOW=[[1,'Пн'],[2,'Вт'],[3,'Ср'],[4,'Чт'],[5,'Пт'],[6,'Сб'],[0,'Вс']],DSEL=[1,2,3,4,5,6,0];
+DOW.forEach(function(d){var b=document.createElement('button');b.className='day on';b.textContent=d[1];b.onclick=function(){var i=DSEL.indexOf(d[0]);if(i<0)DSEL.push(d[0]);else DSEL.splice(i,1);b.classList.toggle('on',i<0)};$('days').appendChild(b)});
+function dtxt(a){if(a.length==7)return'Ежедневно';var wd=[1,2,3,4,5].every(function(d){return a.indexOf(d)>=0})&&a.length==5;if(wd)return'Пн–Пт';return DOW.filter(function(x){return a.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', ')}
+function mark(id){var k=dk(new Date());(S.done[k]=S.done[k]||{})[id]=1}
+function renderSch(){var L=S.sched.slice().sort(function(a,b){return tmin(a.time)-tmin(b.time)});
+ $('schlist').innerHTML=L.length?L.map(function(x){return'<div class="row"><span class="tm">'+x.time+'</span><div><b>'+esc(x.r)+'</b><div class="mu">'+dtxt(x.days)+' · '+x.km+' км · '+x.pax+' × '+rub(x.pp)+'</div></div><button class="ic" onclick="delS('+x.id+')">✕</button></div>'}).join(''):'<div class="mu">Расписание пока пусто</div>'}
+function delS(id){S.sched=S.sched.filter(function(x){return x.id!=id});save();renderAll()}
+$('addsch').onclick=function(){var t=$('st').value,km=num('sk');if(!t||!km||!DSEL.length){toast('Укажите время, расстояние и дни недели');return}
+ var f=$('sf').value.trim(),to=$('stt').value.trim(),base={km:km,pp:num('spp'),pax:Math.round(num('sx'))||3,days:DSEL.slice()},id=Date.now(),t2=$('st2').value;
+ S.sched.push(Object.assign({id:id,time:t,f:f,t:to,r:(f||'?')+' → '+(to||'?')},base));
+ if(t2)S.sched.push(Object.assign({id:id+1,time:t2,f:to,t:f,r:(to||'?')+' → '+(f||'?')},base));
+ $('st').value='';$('st2').value='';save();renderAll();toast(t2?'Добавлены рейс и обратный':'Рейс добавлен в расписание')};
+function todayList(){var now=new Date(),dow=now.getDay(),nm=now.getHours()*60+now.getMinutes(),D=S.done[dk(now)]||{};
+ var L=S.sched.filter(function(x){return x.days.indexOf(dow)>=0}).sort(function(a,b){return tmin(a.time)-tmin(b.time)});
+ var nx=-1;L.forEach(function(x,i){if(nx<0&&!D[x.id]&&tmin(x.time)>=nm-20)nx=i});
+ var dc=L.filter(function(x){return D[x.id]}).length;
+ var h='<div class="card"><div class="kv"><b>Сегодня'+(L.length?' · '+dc+' из '+L.length:'')+'</b><button class="lnk" onclick="go(2);$(\'schcard\').scrollIntoView()">Настроить</button></div>';
+ if(!S.sched.length)h+='<div class="mu">Постоянных рейсов пока нет. Добавьте их ниже, и они появятся здесь.</div>';
+ else if(!L.length)h+='<div class="mu">Сегодня рейсов по расписанию нет</div>';
+ else L.forEach(function(x,i){var d=D[x.id];h+='<div class="sit'+(d?' done':'')+(i==nx?' nxt':'')+'"><div class="top"><span class="tm">'+x.time+'</span><div><b>'+esc(x.r)+'</b><div class="mu">'+(i==nx?'Следующий · ':'')+x.pax+' × '+rub(x.pp)+' · '+x.km+' км</div></div></div>'+(d?'':'<div class="acts2"><button onclick="loadS('+x.id+')">Открыть</button><button class="go" onclick="quick('+x.id+')">Выполнен</button></div>')+'</div>'});
+ $('today').innerHTML=h+'</div>'}
+function loadS(id){var x=S.sched.filter(function(s){return s.id==id})[0];if(!x)return;$('from').value=x.f;$('to').value=x.t;$('km').value=x.km;$('pp').value=x.pp||'';$('pax').value=x.pax;curSch=id;calc();go(0);toast('Укажите пассажиров и сохраните рейс')}
+function quick(id){var x=S.sched.filter(function(s){return s.id==id})[0];if(!x)return;var inc=x.pax*x.pp,cost=x.km*num('cons')/100*num('fp')+num('oth');
+ S.trips.unshift({ts:Date.now(),f:x.f,t:x.t,r:x.r,km:x.km,pp:x.pp,pax:x.pax,inc:inc,cost:cost});mark(id);save();renderAll();toast('Рейс записан ✓')}
+
+/* ---------- route, map, real roads ---------- */
+var mapI=null,lay=null;
+function initMap(){if(mapI)return;
+ if(typeof L==='undefined'){$('rinfo').textContent='Не загрузилась библиотека карты. Проверьте интернет и обновите страницу';return}
+ mapI=L.map('map',{zoomControl:true}).setView([55.75,37.62],5);
+ var tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),errs=0;
+ tl.on('tileerror',function(){if(++errs===3)$('rinfo').textContent='Плитки карты не загружаются. Проверьте интернет или отключите VPN'});
+ tl.addTo(mapI);lay=L.layerGroup().addTo(mapI);
+ myPos().then(function(p){if(p&&!S.stops.some(function(s){return s.c}))mapI.setView(p,11)});
+ setTimeout(function(){mapI.invalidateSize()},300)}
+function accent(){return getComputedStyle(document.documentElement).getPropertyValue('--a1').trim()||'#2563eb'}
+async function geocode(id){var s=S.stops.filter(function(x){return x.id==id})[0];if(!s)return;
+ try{var j=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ru&q='+encodeURIComponent(s.a))).json();
+  if(j[0]){s.c=[+j[0].lat,+j[0].lon];toast('Адрес найден на карте')}else toast('Адрес не найден. Уточните или укажите координаты')}
+ catch(e){toast('Нет связи для поиска адреса')}
+ save();renderStops();drawRoute()}
+async function drawRoute(){initMap();if(!mapI)return;lay.clearLayers();var pend=S.stops.filter(function(s){return!s.done&&s.c});
+ S.stops.filter(function(s){return s.c}).forEach(function(s){var k=S.stops.indexOf(s)+1;L.marker(s.c,{icon:L.divIcon({className:'',html:'<div class="pin'+(s.done?' dn':'')+'">'+k+'</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(lay)});
+ if(pend.length<2){$('rinfo').textContent=pend.length?'Нужна ещё одна точка с координатами':'Добавьте адреса с координатами';S.route=null;save();if(pend.length)mapI.setView(pend[0].c,12);return}
+ try{var url='https://router.project-osrm.org/route/v1/driving/'+pend.map(function(s){return s.c[1]+','+s.c[0]}).join(';')+'?overview=full&geometry=geojson';
+  var j=await (await fetch(url)).json();if(!j.routes||!j.routes[0])throw 0;var r=j.routes[0];
+  L.polyline(r.geometry.coordinates.map(function(c){return[c[1],c[0]]}),{color:accent(),weight:5,opacity:.85}).addTo(lay);
+  mapI.fitBounds(L.latLngBounds(pend.map(function(s){return s.c})),{padding:[30,30]});
+  S.route={km:Math.round(r.distance/100)/10,min:Math.round(r.duration/60)};save();
+  $('rinfo').textContent=S.route.km+' км · ≈ '+S.route.min+' мин по дорогам (без пробок)';}
+ catch(e){$('rinfo').textContent='Не удалось построить маршрут. Нужен интернет';}}
+async function optimize(){var pend=S.stops.filter(function(s){return!s.done}),w=pend.filter(function(s){return s.c});
+ if(w.length<2){toast('Нужны координаты минимум у двух адресов');return}
+ var g=await myPos(),arr=(g?[g]:[]).concat(w.map(function(s){return s.c})),off=g?1:0;
+ try{var url='https://router.project-osrm.org/trip/v1/driving/'+arr.map(function(c){return c[1]+','+c[0]}).join(';')+'?source=first&roundtrip=false&overview=false';
+  var j=await (await fetch(url)).json();if(j.code!='Ok')throw 0;
+  var order=w.map(function(s,i){return{s:s,k:j.waypoints[i+off].waypoint_index}}).sort(function(a,b){return a.k-b.k}).map(function(o){return o.s});
+  var rest=pend.filter(function(s){return!s.c});
+  S.stops=S.stops.filter(function(s){return s.done}).concat(order,rest);save();renderStops();drawRoute();toast('Порядок по дорогам обновлён')}
+ catch(e){toast('Не удалось оптимизировать. Проверьте интернет')}}
+function clearRoute(){if(S.stops.length&&confirm('Очистить маршрут?')){S.stops=[];S.route=null;save();renderStops();drawRoute()}}
+$('addstop').onclick=async function(){var a=$('sa').value.trim();if(!a){toast('Укажите адрес или координаты');return}
+ var s={id:Date.now(),n:$('sn').value.trim()||'Пассажир',p:$('sp').value.trim(),a:a,c:parseC(a),done:false};
+ S.stops.push(s);$('sn').value=$('sp').value=$('sa').value='';save();renderStops();
+ if(!s.c)await geocode(s.id);else drawRoute()};
+function mv(id,d){var i=S.stops.findIndex(function(s){return s.id==id}),j=i+d;if(j<0||j>=S.stops.length)return;var t=S.stops[i];S.stops[i]=S.stops[j];S.stops[j]=t;save();renderStops();drawRoute()}
+function rm(id){S.stops=S.stops.filter(function(s){return s.id!=id});save();renderStops();drawRoute()}
+function dn(id){var s=S.stops.filter(function(x){return x.id==id})[0];if(!s)return;s.done=!s.done;save();renderStops();drawRoute()}
+function renderStops(){var tot=S.stops.length,dd=S.stops.filter(function(s){return s.done}).length,ni=-1;
+ S.stops.forEach(function(s,i){if(ni<0&&!s.done)ni=i});
+ $('pg').style.width=(tot?dd/tot*100:0)+'%';$('pg_n').textContent=tot?'Высажено '+dd+' из '+tot:'';
+ $('pg_t').textContent=!tot?'Маршрут пуст':ni<0?'Все пассажиры доставлены 🎉':'Следующая остановка';
+ if(ni>=0){var s=S.stops[ni],q=s.c?s.c.join(','):s.a;
+  $('nextc').innerHTML='<div class="card next"><div class="row" style="border:0;padding:0"><span class="n">'+(ni+1)+'</span><div><b style="font-size:18px">'+esc(s.n)+'</b><div class="mu">'+esc(s.a)+'</div></div></div><div class="acts"><a class="go" target="_blank" rel="noopener" href="https://yandex.ru/maps/?rtt=auto&rtext=~'+encodeURIComponent(q)+'">🧭 Поехали</a>'+(s.p?'<a href="tel:'+esc(s.p)+'">📞 Звонок</a>':'<span></span>')+'<button onclick="dn('+s.id+')">✓ Высадил</button></div></div>'}
+ else $('nextc').innerHTML='';
+ $('stops').innerHTML=tot?S.stops.map(function(s,i){return'<div class="row'+(s.done?' done':'')+'"><span class="n" onclick="dn('+s.id+')">'+(s.done?'✓':i+1)+'</span><div><b>'+esc(s.n)+'</b><div class="mu">'+esc(s.a)+(s.c?'':' · нет на карте')+'</div></div>'+(s.c?'':'<button class="ic" onclick="geocode('+s.id+')">📍</button>')+'<button class="ic" onclick="mv('+s.id+',-1)">↑</button><button class="ic" onclick="mv('+s.id+',1)">↓</button><button class="ic" onclick="rm('+s.id+')">✕</button></div>'}).join(''):'<div class="mu">Пока пусто</div>';
+ var pend=S.stops.filter(function(s){return!s.done}).map(function(s){return s.c?s.c.join(','):s.a});
+ $('gm').href=pend.length?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(pend[pend.length-1])+(pend.length>1?'&waypoints='+encodeURIComponent(pend.slice(0,-1).join('|')):''):'#';
+ $('ym').href=pend.length?'https://yandex.ru/maps/?rtt=auto&rtext=~'+pend.map(function(p){return encodeURIComponent(p)}).join('~'):'#'}
+$('imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result),d=j.data||j;if(!Array.isArray(d.trips)||!Array.isArray(d.exps))throw 0;if(!confirm('Заменить текущие данные данными из файла?'))return;S=Object.assign({trips:[],exps:[],stops:[],sched:[],done:{},theme:S.theme,route:null},d);save();applyTheme();renderAll();toast('Данные восстановлены ✓')}catch(e){toast('Файл не подходит для восстановления')}};r.readAsText(f);this.value=''};
+function exportData(){var b=new Blob([JSON.stringify({app:'poputchik',v:2,exported:new Date().toISOString(),data:S},null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='poputchik-'+dk(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
+function exportCsv(){var rows=[['дата','маршрут','км','пассажиров','доход','расходы','прибыль']];S.trips.forEach(function(t){rows.push([new Date(t.ts).toLocaleDateString('ru-RU'),t.r,t.km,t.pax,Math.round(t.inc),Math.round(t.cost),Math.round(t.inc-t.cost)])});
+ var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='trips-'+dk(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}
+
+/* ---------- theme ---------- */
+var PAL=[['Синий','#2563eb','#0ea5a4'],['Фиолетовый','#7c3aed','#ec4899'],['Изумрудный','#059669','#65a30d'],['Оранжевый','#ea580c','#f59e0b'],['Малиновый','#e11d48','#fb923c'],['Графит','#334155','#0ea5a4']];
+function shift(h){var r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),16)/255,b=parseInt(h.substr(5,2),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,s=d?d/(1-Math.abs(2*l-1)):0,H=0;if(d){H=mx==r?((g-b)/d)%6:mx==g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}H=(H+40)%360;return'hsl('+Math.round(H)+','+Math.round(s*100)+'%,'+Math.round(l*100)+'%)'}
+var SW=[];PAL.forEach(function(p,i){var b=document.createElement('button');b.className='sw';b.title=p[0];b.style.background='linear-gradient(135deg,'+p[1]+','+p[2]+')';b.onclick=function(){S.theme.p=i;S.theme.c=null;save();applyTheme()};$('sws').insertBefore(b,$('sws').lastChild);SW.push(b)});
+function applyTheme(){var T=S.theme||(S.theme={mode:'auto',p:0,c:null}),el=document.documentElement,a,b;
+ if(T.c){a=T.c;b=shift(a)}else{var p=PAL[T.p]||PAL[0];a=p[1];b=p[2]}
+ el.style.setProperty('--a1',a);el.style.setProperty('--a2',b);
+ if(T.mode=='auto')el.removeAttribute('data-theme');else el.setAttribute('data-theme',T.mode);
+ SW.forEach(function(x,i){x.classList.toggle('on',!T.c&&T.p==i)});$('cc').parentNode.classList.toggle('on',!!T.c);if(T.c)$('cc').value=T.c;
+ [].forEach.call($('mseg').children,function(x){x.classList.toggle('on',x.dataset.m==T.mode)})}
+$('cc').addEventListener('input',function(){S.theme.c=this.value;save();applyTheme()});
+$('mseg').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.theme.mode=b.dataset.m;save();applyTheme()};
+$('seg').dataset.init=1;
+
+/* ---------- boot ---------- */
+$('addex').dataset.ok=1;
+function renderAll(){chips();renderStats();renderStops();todayList();renderSch()}
+$('sa').addEventListener('keydown',function(e){if(e.key==='Enter')$('addstop').click()});
+applyTheme();buildCargo();$('trunk').value=S.trunk||330;$('resv').value=S.reserve||0;cargoUI();renderAll();setInterval(todayList,60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
